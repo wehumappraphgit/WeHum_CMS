@@ -417,7 +417,7 @@ export function ManageDialog({
             <section className="flex flex-col gap-2" aria-label="Premium access">
               <h3 className="text-h3">Premium access</h3>
               <p className="text-sm text-text-muted">
-                Changes reach the tester's open app within seconds; they do not need to sign in again. A paid subscription is never touched.
+                Changes reach the tester's open app within seconds; they do not need to sign in again. Remove paid access also ends any purchase this test account made.
               </p>
               <div className="flex flex-wrap items-end gap-3">
                 <NumberInput label="Days" value={days} min={1} max={365} onChange={setDays} />
@@ -525,7 +525,7 @@ export function ManageDialog({
             <section className="flex flex-col gap-2" aria-label="Delete">
               <h3 className="text-h3">Delete account</h3>
               <p className="text-sm text-text-muted">
-                Access stops immediately; the data is then removed in the background. Deleting does not cancel any store subscription.
+                Access stops immediately; the data is then removed in the background. A test purchase is ended with the account.
               </p>
               <div className="flex flex-wrap items-end gap-3">
                 <Input label={`Type ${phrase}`} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />

@@ -60,7 +60,8 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
               </IconButton>
             </RadixDialog.Close>
           </div>
-          {children ? <div className="min-h-0 flex-1 overflow-y-auto">{children}</div> : null}
+          {/* -m-1 p-1: the scroll area would otherwise clip the 2px focus ring and the edges of the inputs */}
+          {children ? <div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">{children}</div> : null}
           {footer ? <div className="flex flex-wrap items-center justify-end gap-2.5">{footer}</div> : null}
         </RadixDialog.Content>
       </RadixDialog.Portal>

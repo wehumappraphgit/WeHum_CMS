@@ -31,6 +31,8 @@ export type Member = {
   willRenew: boolean;
   billingIssue: boolean;
   isFounding: boolean;
+  /** Added from the website or a Podia founding buyer (shown as "Website", not "Gift"). */
+  website?: boolean;
 };
 
 export type SubsEvent = {

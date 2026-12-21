@@ -256,7 +256,7 @@ function Members() {
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-body font-semibold">{m.name ?? 'Guest'}</span>
                     <span className="truncate text-xs text-text-muted">
-                      {m.email ?? 'Guest'} · {storeName(m.store)}
+                      {m.email ?? 'Guest'} · {m.website ? 'Website' : storeName(m.store)}
                     </span>
                   </span>
                   <span className="text-body">{planName(m.productId, m.isFounding)}</span>

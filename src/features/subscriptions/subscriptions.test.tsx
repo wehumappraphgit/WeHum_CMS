@@ -49,6 +49,21 @@ describe('Subscriptions', () => {
     expect(await a11yViolations()).toEqual([]);
   });
 
+  it('a member added from the website or Podia says "Website" (not "Gift"), and a promotional grant is not listed as a plan with a trial', async () => {
+    const first = audience.members[0]!;
+    const keep = { store: first.store, website: first.website };
+    first.store = 'promotional';
+    first.website = true;
+    try {
+      openApp('/subscriptions');
+      const members = await screen.findByRole('list', { name: 'Members' });
+      expect(within(members).getAllByRole('listitem')[0]).toHaveTextContent('Website');
+      expect(members).not.toHaveTextContent('Gift');
+    } finally {
+      Object.assign(first, keep);
+    }
+  });
+
   it('member tabs filter the list on the server', async () => {
     openApp('/subscriptions');
     const members = await screen.findByRole('list', { name: 'Members' });

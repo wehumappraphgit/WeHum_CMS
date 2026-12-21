@@ -103,6 +103,46 @@ describe('Subscriptions', () => {
     await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled());
   });
 
+  describe('Import founding buyers', () => {
+    const pick = async (text: string) => {
+      openApp('/subscriptions');
+      await userEvent.click(await screen.findByRole('button', { name: 'Import founding buyers' }));
+      const dlg = await screen.findByRole('dialog');
+      const file = new File([text], 'buyers.csv', { type: 'text/csv' });
+      file.text = () => Promise.resolve(text); // jsdom has no Blob.text
+      await userEvent.upload(within(dlg).getByLabelText('CSV file'), file);
+      return dlg;
+    };
+
+    it('checks the file first, then imports the valid rows only when asked to', async () => {
+      const dlg = await pick('Name,Email\nJane,jane@example.com\nBad,nope\nSam,sam@example.com\n');
+      const preview = await within(dlg).findByTestId('founding-preview');
+      expect(preview).toHaveTextContent('2 new');
+      expect(preview).toHaveTextContent('1 with errors');
+      expect(within(dlg).getByText('Not a valid email address')).toBeInTheDocument();
+      const go = within(dlg).getByRole('button', { name: /^Import 2 buyers/ });
+      expect(go).toBeDisabled(); // a bad row blocks the import until the admin chooses to skip it
+      await userEvent.click(within(dlg).getByRole('checkbox', { name: 'Import only the valid rows' }));
+      await userEvent.click(go);
+      expect(await findToast('2 buyers added')).toBeInTheDocument();
+      expect(audience.calls.find((c) => c.path === '/subscriptions/founding/import')?.body).toMatchObject({ skipInvalid: true });
+    });
+
+    it('refuses a file without an Email column and points to the template', async () => {
+      const dlg = await pick('Name,Phone\nJane,123\n');
+      expect(await within(dlg).findByRole('alert')).toHaveTextContent('header with an "Email" column');
+      expect(within(dlg).getByRole('button', { name: /^Import/ })).toBeDisabled();
+      await userEvent.click(within(dlg).getByRole('button', { name: 'Download template' }));
+      await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled());
+    });
+
+    it('is not offered to an editor', async () => {
+      openApp('/subscriptions', 'editor');
+      await screen.findByText('Paying members');
+      expect(screen.queryByRole('button', { name: 'Import founding buyers' })).not.toBeInTheDocument();
+    });
+  });
+
   it('live: a subscription event re-reads the screen', async () => {
     const { emit } = await connectFakeSocket();
     openApp('/subscriptions');

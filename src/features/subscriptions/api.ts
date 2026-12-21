@@ -81,7 +81,22 @@ export function useSubsEvents() {
   });
 }
 
+export type FoundingPreview = {
+  fileError: string | null;
+  /** Emails already on the list before this file. */
+  listed: number;
+  valid: number;
+  alreadyListed: number;
+  duplicates: number;
+  invalid: number;
+  rows: { line: number; name: string | null; email: string; status: 'ok' | 'duplicate' | 'invalid' | 'listed'; error: string | null }[];
+};
+
 export const subsApi = {
+  foundingTemplate: () => download('/v1/admin/subscriptions/founding/template', 'wehum-founding-buyers-template.csv'),
+  foundingPreview: (csv: string) => api<FoundingPreview>('/v1/admin/subscriptions/founding/preview', { method: 'POST', body: { csv } }).then((r) => r.data),
+  foundingImport: (csv: string, skipInvalid: boolean) =>
+    api<{ added: number; alreadyListed: number; skipped: number }>('/v1/admin/subscriptions/founding/import', { method: 'POST', body: { csv, skipInvalid } }).then((r) => r.data),
   closeFounding: () => api<Founding>('/v1/admin/offers/founding/close', { method: 'POST' }).then((r) => r.data),
   exportMembers: (tab: MemberTab) => download('/v1/admin/subscriptions/members/export', `wehum-members-${tab}.csv`, { tab }),
 };

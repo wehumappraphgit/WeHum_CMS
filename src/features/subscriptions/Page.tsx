@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ExternalLink, Download } from 'lucide-react';
+import { ExternalLink, Download, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useSocketEvent, useSubscribe } from '../../hooks/useLive';
@@ -17,6 +17,7 @@ import { KpiTile } from '../../ui/KpiTile';
 import { PageHeader } from '../../ui/PageHeader';
 import { SkeletonRows } from '../../ui/Skeleton';
 import { EmptyState, ErrorState } from '../../ui/States';
+import { FoundingImportDialog } from './FoundingImport';
 import { TabPills } from '../../ui/TabPills';
 import { toast } from '../../ui/Toast';
 import {
@@ -325,6 +326,8 @@ export function SubscriptionsPage() {
   const qc = useQueryClient();
   const canEnd = useCan('settings.manage');
   const canExport = useCan('users.export');
+  const canImport = useCan('users.gift');
+  const [importing, setImporting] = useState(false);
   const [exporting, setExporting] = useState(false);
   useSubscribe(['subscriptions']);
   const refresh = () => {
@@ -351,6 +354,12 @@ export function SubscriptionsPage() {
         subtitle="Live from RevenueCat (App Store + Google Play). Prices are set in RevenueCat and the stores, so the app updates without a new release."
         actions={
           <>
+            {canImport ? (
+              <Button variant="outline" onClick={() => setImporting(true)}>
+                <Upload size={16} aria-hidden />
+                Import founding buyers
+              </Button>
+            ) : null}
             {canExport ? (
               <Button variant="outline" loading={exporting} onClick={() => void exportCsv()}>
                 <Download size={16} aria-hidden />
@@ -367,6 +376,7 @@ export function SubscriptionsPage() {
           </>
         }
       />
+      <FoundingImportDialog open={importing} onClose={() => setImporting(false)} />
       {s.isError ? (
         <ErrorState error={s.error} onRetry={() => void s.refetch()} />
       ) : s.isPending ? (

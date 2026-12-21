@@ -248,6 +248,31 @@ const csv = (name: string) =>
 export const audienceHandlers = [
   // ── subscriptions
   http.get(u('/subscriptions/summary'), () => (allowed(CONTENT) ? ok(audience.summary) : denied())),
+  http.get(u('/subscriptions/founding/template'), () =>
+    allowed(MANAGERS) ? new HttpResponse('Name,Email\nJane Example,jane@example.com\n', { headers: { 'content-type': 'text/csv' } }) : denied(),
+  ),
+  http.post(u('/subscriptions/founding/preview'), async ({ request }) => {
+    if (!allowed(MANAGERS)) return denied();
+    const { csv: text = '' } = (await body(request)) as { csv?: string };
+    const [head = '', ...lines] = text.trim().split('\n');
+    const empty = { listed: 0, valid: 0, alreadyListed: 0, duplicates: 0, invalid: 0, rows: [] };
+    if (!/(^|,)\s*email\s*(,|$)/i.test(head)) return ok({ ...empty, fileError: 'The first row must be a header with an "Email" column (and optionally "Name"). Download the template to see the format.' });
+    const seen = new Set<string>();
+    const rows = lines.map((l, i) => {
+      const email = (l.split(',')[1] ?? '').trim().toLowerCase();
+      const bad = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+      const dup = !bad && seen.has(email);
+      seen.add(email);
+      return { line: i + 2, name: null, email, status: bad ? ('invalid' as const) : dup ? ('duplicate' as const) : ('ok' as const), error: bad ? 'Not a valid email address' : dup ? 'Same email as an earlier line' : null };
+    });
+    const n = (s: string) => rows.filter((r) => r.status === s).length;
+    return ok({ fileError: null, listed: 0, valid: n('ok'), alreadyListed: 0, duplicates: n('duplicate'), invalid: n('invalid'), rows });
+  }),
+  http.post(u('/subscriptions/founding/import'), async ({ request }) => {
+    if (!allowed(MANAGERS)) return denied();
+    audience.calls.push({ method: 'POST', path: '/subscriptions/founding/import', body: await body(request) });
+    return ok({ added: 2, alreadyListed: 0, skipped: 1 });
+  }),
   http.get(u('/subscriptions/members/export'), () => (allowed(MANAGERS) ? csv('wehum-members.csv') : denied())),
   http.get(u('/subscriptions/members'), ({ request }) => {
     if (!allowed(CONTENT)) return denied();

@@ -12,6 +12,7 @@ import { a11yViolations } from '../../test/render';
 import { challengeFinishRate, challengeSchema, challengesInApp } from '../challenges/api';
 import { blockLength, blockSchema, loudness } from '../sounds/api';
 import { finishRate, programBlocker, toDaysBody, totalMinutes, type DayDraft } from './api';
+import { programsInApp } from './Soon';
 
 vi.mock('socket.io-client', async () => ({ io: (await import('../../test/fake-socket')).fakeIo }));
 vi.mock('../../lib/checksum', () => ({ fileChecksum: async () => undefined }));
@@ -227,6 +228,8 @@ describe('program helpers', () => {
 });
 
 describe('Programs screen', () => {
+  beforeEach(() => void (programsInApp.shown = true)); // the editor is behind the coming-soon switch
+  afterEach(() => void (programsInApp.shown = false));
   const list = () => within(screen.getByRole('list', { name: 'Programs' })).getAllByRole('button');
   const days = () => within(screen.getByRole('list', { name: 'Day schedule' })).getAllByRole('listitem');
   const byTitle = (t: string) => db.programs.find((p) => p.title === t)!;
@@ -356,6 +359,14 @@ describe('Programs screen', () => {
 });
 
 // ───────────────────────── Challenges
+
+describe('Programs coming soon', () => {
+  it('shows Coming soon, no editor, while the switch is off', async () => {
+    openApp('/programs');
+    expect(await screen.findByText('Coming soon')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /new program/i })).toBeNull();
+  });
+});
 
 describe('challenge helpers', () => {
   it('schema: numbers typed as text are accepted, limits are explained', () => {

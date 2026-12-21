@@ -8,7 +8,7 @@ export const nav: { section: string; items: { key: string; label: string; path: 
       { key: 'dashboard', label: 'Dashboard', path: '/', screen: '01', need: 'dashboard.view' },
       { key: 'analytics', label: 'Analytics', path: '/analytics', screen: '02', need: 'analytics.view' },
       { key: 'sessions', label: 'Sessions', path: '/sessions', screen: '03', need: 'content.edit' },
-      { key: 'programs', label: 'Programs', path: '/programs', screen: '05', need: 'content.edit' },
+      { key: 'programs', label: 'Programs (soon)', path: '/programs', screen: '05', need: 'content.edit' },
       { key: 'challenges', label: 'Challenges', path: '/challenges', screen: '06', need: 'content.edit' },
       { key: 'daily', label: 'Daily Messages', path: '/daily-messages', screen: '07', need: 'content.edit' },
       { key: 'today', label: 'Today screen', path: '/today', screen: '08', need: 'content.edit' },

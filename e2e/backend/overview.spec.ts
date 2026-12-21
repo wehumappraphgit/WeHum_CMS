@@ -61,7 +61,7 @@ test('owner: live numbers on load and over the socket; "needs attention" names t
   const [lib] = sql<{ sessions: number; programs: number; themes: number }>(
     `SELECT (SELECT count(*) FROM sessions WHERE status='live')::int AS sessions, (SELECT count(*) FROM programs WHERE status='live')::int AS programs, (SELECT count(*) FROM themes WHERE visible)::int AS themes`,
   );
-  await expect(tile(page, 'Library')).toContainText(`${lib!.programs} programs · ${lib!.themes} themes`);
+  await expect(tile(page, 'Library')).toContainText(`${lib!.themes} themes`);
 
   // needs attention: today's message, tomorrow's three lengths; no moderation item while the queue is empty
   const list = attention(page);

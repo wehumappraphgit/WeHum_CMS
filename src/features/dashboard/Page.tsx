@@ -182,7 +182,7 @@ function FullDashboard({ d }: { d: Dashboard }) {
         <KpiTile
           label="Library"
           value={formatNumber(k.library.sessions)}
-          hint={`sessions · ${k.library.programs} programs · ${k.library.themes} themes`}
+          hint={`sessions · ${k.library.themes} themes`}
         />
         <KpiTile
           label="Online now"

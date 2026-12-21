@@ -143,9 +143,18 @@ export function BetaTestersPage() {
       { id: 'presence', header: 'Last seen', width: '1.2fr', cell: (u) => <OnlineText p={presence.of(u)} /> },
       {
         id: 'expires',
-        header: 'Beta ends',
+        header: 'Ends',
         width: '1fr',
-        cell: (u) => <span className="text-sm text-text-muted">{u.access.betaExpiresAt ? formatDate(u.access.betaExpiresAt) : '—'}</span>,
+        cell: (u) => {
+          const paid = u.access.source === 'paid' || u.access.source === 'paid+beta';
+          const end = u.access.betaExpiresAt ?? u.access.paidExpiresAt;
+          return (
+            <span className="text-sm text-text-muted">
+              {end ? formatDate(end) : paid ? 'No end date' : '—'}
+              {paid && !u.access.betaExpiresAt ? ' (paid)' : ''}
+            </span>
+          );
+        },
       },
       {
         id: 'manage',
@@ -215,7 +224,7 @@ export function BetaTestersPage() {
         </p>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5" aria-label="Summary">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-6" aria-label="Summary">
         <KpiTile label="Test accounts" value={s ? formatNumber(s.total) : '—'} loading={summary.isPending} size="sm" />
         <KpiTile
           label="Beta premium"
@@ -224,6 +233,7 @@ export function BetaTestersPage() {
           size="sm"
           hint="With a running end date"
         />
+        <KpiTile label="Paid" value={s ? formatNumber(s.paid) : '—'} loading={summary.isPending} size="sm" hint="Bought in the app while testing" />
         <KpiTile label="Free access" value={s ? formatNumber(s.free) : '—'} loading={summary.isPending} size="sm" />
         <KpiTile
           label="Suspended"

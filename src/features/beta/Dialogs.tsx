@@ -408,6 +408,7 @@ export function ManageDialog({
           <p className="text-sm text-text-muted">Suspended: {row.suspendedReason}</p>
         ) : null}
         {hasBeta ? <p className="text-sm text-text-muted">Beta premium ends {formatDate(row.access.betaExpiresAt!)}.</p> : null}
+        {row.access.paidExpiresAt ? <p className="text-sm text-text-muted">Paid purchase ends {formatDate(row.access.paidExpiresAt)}.</p> : null}
         {!canManage ? (
           <p className="text-sm text-text-muted">Your role can look at test accounts but not change them.</p>
         ) : (
@@ -438,10 +439,10 @@ export function ManageDialog({
                 <Button
                   variant="outline"
                   loading={busy === 'remove'}
-                  disabled={!hasBeta}
-                  onClick={() => void run('remove', () => betaApi.one(row.id, 'remove'), 'Beta access removed')}
+                  disabled={!hasBeta && row.access.source !== 'paid'}
+                  onClick={() => void run('remove', () => betaApi.one(row.id, 'remove'), 'Premium access removed')}
                 >
-                  Remove beta access
+                  Remove paid access
                 </Button>
               </div>
             </section>
@@ -560,7 +561,7 @@ export function ManageDialog({
 export const BULK_LABEL: Record<BulkAction, string> = {
   grant: 'Grant beta premium',
   extend: 'Extend beta premium',
-  remove: 'Remove beta access',
+  remove: 'Remove paid access',
   suspend: 'Suspend',
   resume: 'Resume',
   delete: 'Delete',
@@ -570,7 +571,7 @@ export const BULK_LABEL: Record<BulkAction, string> = {
 const EXPLAIN: Record<BulkAction, string> = {
   grant: 'Gives beta premium until the chosen end date. Their open apps update within seconds.',
   extend: 'Adds days to each current end date (or starts from today when it has ended).',
-  remove: 'Ends beta premium only. Paid subscriptions stay as they are.',
+  remove: 'Ends all premium on these test accounts: beta premium and any purchase made while testing. Real members are never affected.',
   suspend: 'Signs the testers out on every device and blocks sign-in until you resume them.',
   resume: 'Allows a new sign-in. Old sessions stay signed out.',
   delete: 'Blocks access at once, then removes the accounts and their data in the background.',

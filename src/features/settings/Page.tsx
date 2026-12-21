@@ -66,6 +66,7 @@ const MAIN_FIELDS: ConflictField<MainConfig>[] = [
         : 'not set',
   },
   { key: 'storeUrls', label: 'Store links', format: (v) => (v ? 'set' : 'default') },
+  { key: 'releaseDate', label: 'Release date', format: (v) => (v ? String(v) : 'not set') },
   { key: 'maintenance', label: 'Maintenance mode' },
   {
     key: 'features',
@@ -196,6 +197,15 @@ function Releases({ form }: { form: MainForm }) {
       </Row>
       <p className="text-sm text-text-muted">
         Apps older than the latest version (but not below the minimum) see a “new version” prompt once, with a Later button.
+      </p>
+      <Input
+        label="Release date"
+        type="date"
+        value={v.releaseDate ?? ''}
+        onChange={(e) => form.edit({ releaseDate: e.target.value || undefined })}
+      />
+      <p className="text-sm text-text-muted">
+        The day WeHum goes live in the stores. Founding members (Podia buyers) get premium from this day for 13 months, so change it here if the launch moves.
       </p>
       <Switch
         label="Maintenance mode"

@@ -10,6 +10,8 @@ export type MainConfig = {
   /** Newest release per store; apps below it (but above minVersion) get a dismissible prompt. */
   latestVersion?: { ios: string; android: string };
   storeUrls?: { ios: string; android: string };
+  /** Release day (YYYY-MM-DD). Founding memberships (Podia buyers) start on it and run 13 months. */
+  releaseDate?: string;
   maintenance: boolean;
   features: {
     challenges: boolean;

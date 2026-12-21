@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { insights } from '../../mocks/insights';
@@ -37,6 +37,18 @@ describe('Settings', () => {
     expect(await findToast('Settings saved')).toBeInTheDocument();
     expect(insights.main.value).toMatchObject({ minVersion: { ios: '1.2.0' }, maintenance: true, features: { gratitude: true } });
     expect(router.state.location.search).toBe('?tab=releases');
+  });
+
+  it('app & releases: the release date is saved, and can be cleared again', async () => {
+    openApp('/settings?tab=releases');
+    const date = await screen.findByLabelText('Release date');
+    fireEvent.change(date, { target: { value: '2027-01-01' } });
+    await userEvent.click(save());
+    expect(await findToast('Settings saved')).toBeInTheDocument();
+    expect(insights.main.value.releaseDate).toBe('2027-01-01');
+    fireEvent.change(await screen.findByLabelText('Release date'), { target: { value: '' } });
+    await userEvent.click(save());
+    await waitFor(() => expect(insights.main.value.releaseDate).toBeUndefined());
   });
 
   it('new flags: streaks, hourly sits and heart rate switch from App & releases', async () => {

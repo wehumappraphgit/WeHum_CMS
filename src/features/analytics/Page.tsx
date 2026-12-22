@@ -30,7 +30,7 @@ function Funnel({ period }: { period: Period }) {
       ) : f.isPending ? (
         <SkeletonRows rows={7} label="Loading the funnel" />
       ) : !f.data.steps[0]?.count ? (
-        <EmptyState title="No installs in this period" description="The funnel fills from the app’s own events, a day behind." />
+        <EmptyState title="No installs in this period" description="Nobody installed the app in this period yet." />
       ) : (
         <ol aria-label="Conversion funnel" className="flex flex-col gap-3">
           {f.data.steps.map((s) => (
@@ -47,7 +47,7 @@ function Funnel({ period }: { period: Period }) {
           ))}
         </ol>
       )}
-      <p className="text-xs text-text-faint">Trials and paid from RevenueCat; app steps from the app’s own events.</p>
+      <p className="text-xs text-text-faint">The people who installed in this period, and how many of them reached each step so far. Trials and paid from RevenueCat; app steps from the app’s own events.</p>
     </SectionCard>
   );
 }
@@ -55,7 +55,7 @@ function Funnel({ period }: { period: Period }) {
 function Retention() {
   const r = useRetention();
   return (
-    <SectionCard title="Retention" description="Share of people who meditated again exactly N days after joining.">
+    <SectionCard title="Retention" description="Of the people who joined at least N days ago, the share who meditated again N or more days after joining.">
       {r.isError ? (
         <ErrorState error={r.error} onRetry={() => void r.refetch()} />
       ) : r.isPending ? (

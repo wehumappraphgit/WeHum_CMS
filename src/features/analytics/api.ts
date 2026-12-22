@@ -47,9 +47,10 @@ export function useTrends(period: Period) {
   });
 }
 export function useFunnel(period: Period) {
+  const tz = viewerTz();
   return useQuery({
-    queryKey: qk.analytics({ period, funnel: true }),
-    queryFn: () => api<Funnel>('/v1/admin/analytics/funnel', { query: { period } }).then((r) => r.data),
+    queryKey: qk.analytics({ period, funnel: true, tz }),
+    queryFn: () => api<Funnel>('/v1/admin/analytics/funnel', { query: { period, tz } }).then((r) => r.data),
     placeholderData: keepPreviousData,
   });
 }

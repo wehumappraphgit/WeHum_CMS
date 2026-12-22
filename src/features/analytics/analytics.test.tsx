@@ -16,9 +16,12 @@ describe('Analytics', () => {
   it('KPIs, meditations per day, funnel, retention, themes and countries; passes the a11y check', async () => {
     openApp('/analytics');
     expect(await h1('Analytics')).toBeInTheDocument();
-    await screen.findByText('Active users');
-    expect(tile('Active users')).toHaveTextContent('8,940');
-    expect(tile('Active users')).toHaveTextContent('+9% vs prior');
+    await screen.findByText('Active users (whole period)');
+    expect(tile('Active users (whole period)')).toHaveTextContent('8,940');
+    expect(tile('Active users (whole period)')).toHaveTextContent('+9% vs prior');
+    expect(tile('DAU · today')).toHaveTextContent('1,200');
+    expect(tile('WAU · last 7 days')).toHaveTextContent('4,300');
+    expect(tile('MAU · last 30 days')).toHaveTextContent('8,940');
     expect(tile('Meditations')).toHaveTextContent('39.9k');
     expect(tile('Minutes meditated')).toHaveTextContent('512k');
     expect(tile('Avg length')).toHaveTextContent('12.8 min');
@@ -35,7 +38,7 @@ describe('Analytics', () => {
 
   it('period switch goes into the address and loads that many days', async () => {
     const { router } = openApp('/analytics');
-    await screen.findByText('Active users');
+    await screen.findByText('Active users (whole period)');
     await userEvent.click(screen.getByRole('radio', { name: '30 days' }));
     await waitFor(() =>
       expect(within(screen.getByRole('list', { name: 'Meditations per day' })).getAllByRole('listitem')).toHaveLength(30),

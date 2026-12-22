@@ -41,7 +41,7 @@ export function DayBars({ days }: { days: Day[] }) {
       {table ? (
         <div className="max-h-72 overflow-y-auto">
           <table className="w-full text-left text-sm">
-            <caption className="sr-only">Meditations per day (UTC)</caption>
+            <caption className="sr-only">Meditations per day</caption>
             <thead className="text-xs uppercase tracking-wide text-text-faint">
               <tr>
                 <th className="py-1.5">Day</th>

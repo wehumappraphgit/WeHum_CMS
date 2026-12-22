@@ -61,12 +61,16 @@ export function trendsFor(period: number): Trends {
     from: perDay[0]!.date,
     to: perDay.at(-1)!.date,
     tz: 'UTC',
+    launchedFrom: null,
     kpis: {
       activeUsers: { value: 8940, previous: 8200, deltaPct: 9 },
       meditations: { value: 39900, previous: 35600, deltaPct: 12.1 },
       minutes: { value: 512000, previous: 478000, deltaPct: 7.1 },
       avgLengthMin: { value: 12.8, previous: 13.2, deltaPct: -3 },
       newPaying: { value: 171, previous: 141, deltaPct: 21.3 },
+      dau: { value: 1200, previous: 1100, deltaPct: 9.1 },
+      wau: { value: 4300, previous: 4100, deltaPct: 4.9 },
+      mau: { value: 8940, previous: 8200, deltaPct: 9 },
     },
     perDay,
     byTheme: [

@@ -107,7 +107,7 @@ function ShareList({
   );
 }
 
-/** 02 Analytics: how people practice, where they drop off and what converts. Daily aggregates, UTC days. */
+/** 02 Analytics: how people practice, where they drop off and what converts. Days follow your time zone; test, beta and demo accounts are left out. */
 export function AnalyticsPage() {
   const [params, setParams] = useSearchParams();
   const asked = Number(params.get('period'));
@@ -132,7 +132,7 @@ export function AnalyticsPage() {
     <>
       <PageHeader
         title="Analytics"
-        subtitle="How people practice, where they drop off, and what converts. Days are UTC; today fills in through the day."
+        subtitle="How people practice, where they drop off, and what converts. Days follow your time zone ({t.data?.tz ?? '…'}); beta, test and demo accounts are left out. Counts start on the release date."
         actions={
           <>
             <Segmented
@@ -154,14 +154,17 @@ export function AnalyticsPage() {
         <SkeletonRows rows={6} label="Loading analytics" />
       ) : (
         <>
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             <KpiTile
               size="sm"
-              label="Active users"
+              label="Active users (whole period)"
               value={compact(k.activeUsers.value)}
               hint={deltaText(k.activeUsers)}
               hintTone={tone(k.activeUsers)}
             />
+            <KpiTile size="sm" label="DAU · today" value={compact(k.dau.value)} hint={deltaText(k.dau)} hintTone={tone(k.dau)} />
+            <KpiTile size="sm" label="WAU · last 7 days" value={compact(k.wau.value)} hint={deltaText(k.wau)} hintTone={tone(k.wau)} />
+            <KpiTile size="sm" label="MAU · last 30 days" value={compact(k.mau.value)} hint={deltaText(k.mau)} hintTone={tone(k.mau)} />
             <KpiTile
               size="sm"
               label="Meditations"

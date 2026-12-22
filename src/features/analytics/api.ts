@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api, download } from '../../lib/api';
 import { qk } from '../../lib/query';
 
-/** Periods the API accepts (UTC days, `AnalyticsService.assertPeriod`). */
+/** Periods the API accepts (`AnalyticsService.assertPeriod`). Days are in the viewer's own time zone. */
 export const PERIODS = [7, 14, 30, 90] as const;
 export type Period = (typeof PERIODS)[number];
 
@@ -11,8 +11,10 @@ export type Trends = {
   period: number;
   from: string;
   to: string;
-  tz: 'UTC';
-  kpis: { activeUsers: Kpi; meditations: Kpi; minutes: Kpi; avgLengthMin: Kpi; newPaying: Kpi };
+  tz: string;
+  /** The release date: nothing earlier is counted. */
+  launchedFrom: string | null;
+  kpis: { activeUsers: Kpi; meditations: Kpi; minutes: Kpi; avgLengthMin: Kpi; newPaying: Kpi; dau: Kpi; wau: Kpi; mau: Kpi };
   perDay: { date: string; solo: number; group: number; minutes: number; activeUsers: number; newUsers: number }[];
   byTheme: { theme: string; minutes: number; share: number }[];
   countries: { country: string; members: number; share: number }[];
@@ -33,10 +35,14 @@ export const FUNNEL_LABEL: Record<FunnelStep['key'], string> = {
   paid: 'Became paid member',
 };
 
+/** The time zone this browser is in: days on the Analytics screen follow it. */
+export const viewerTz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
 export function useTrends(period: Period) {
+  const tz = viewerTz();
   return useQuery({
-    queryKey: qk.analytics({ period }),
-    queryFn: () => api<Trends>('/v1/admin/analytics', { query: { period } }).then((r) => r.data),
+    queryKey: qk.analytics({ period, tz }),
+    queryFn: () => api<Trends>('/v1/admin/analytics', { query: { period, tz } }).then((r) => r.data),
     placeholderData: keepPreviousData,
   });
 }
@@ -55,7 +61,7 @@ export function useRetention() {
 }
 
 export const analyticsApi = {
-  exportCsv: (period: Period) => download('/v1/admin/analytics/export', `wehum-analytics-${period}d.csv`, { period }),
+  exportCsv: (period: Period) => download('/v1/admin/analytics/export', `wehum-analytics-${period}d.csv`, { period, tz: viewerTz() }),
 };
 
 /** "8.9k", "39.9k", "512k" for the KPI tiles (design: Analytics.dc.html). */

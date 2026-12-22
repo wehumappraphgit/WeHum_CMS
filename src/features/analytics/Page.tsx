@@ -132,7 +132,7 @@ export function AnalyticsPage() {
     <>
       <PageHeader
         title="Analytics"
-        subtitle="How people practice, where they drop off, and what converts. Days follow your time zone ({t.data?.tz ?? '…'}); beta, test and demo accounts are left out. Counts start on the release date."
+        subtitle={`How people practice, where they drop off, and what converts. Days follow your time zone (${t.data?.tz ?? '…'}); beta, test and demo accounts are left out. Counts start on the release date.`}
         actions={
           <>
             <Segmented
